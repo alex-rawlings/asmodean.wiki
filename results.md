@@ -274,7 +274,7 @@ Read a result written by [`save()`](#save).
 
 #### plot_trajectories
 
-`plot_trajectories(plane='xy', frame='inertial', ax=None, mark_events=True, colour_by_time=True, cmap='viridis')`
+`plot_trajectories(plane='xy', frame='inertial', ax=None, mark_events=True, colour_by_time=True, cmap='cividis')`
 
 Projected trajectories of every body, optionally coloured by time.
 
