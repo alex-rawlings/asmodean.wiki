@@ -6,6 +6,12 @@ ASMODEAN is a software package for scattering experiments of isolated or few bod
 
 See the project [README](https://github.com/alex-rawlings/amsmodean) for build instructions. Detailed API can be found in the sidebar.
 
-Conventionally, the package is imported as `import asmodean as am`.
+Conventionally, the package is imported as `import asmodean as am`. The workflow is divided into three main steps:  
+1. Construct an analytical potential with LANFEAR. The potential is taken to be static.
+2. Add the desired bodies to the system: individual particles, a binary system, or an incoming particle with a hyperbolic orbit. At most 10 bodies are allowed to be integrated in a single system.
+3. Optionally, add a prescription for dynamical friction to the system.
+4. Integrate the few body system, noting mergers and escapers, for a fixed number of orbits.
+5. Classify and analyse the outcome, and plot trajectories of the particles.
+
 
 For full usage workflow, see the [usage](https://github.com/alex-rawlings/lanfear/wiki/usage) page in the sidebar.
