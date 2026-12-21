@@ -17,6 +17,10 @@ binary-single scattering:
 * `"ionisation"` – no pair is bound at the end;
 * `"unbound"` – no pair was bound at the start.
 
+[`hard_binary_semimajor_axis()`](#hard_binary_semimajor_axis) gives the semimajor axis `a_h` below
+which a massive black hole binary is hard (the criterion behind
+`IntegrationSettings.hard_binary_dispersion`).
+
 `Outcome.resolved` records whether the interaction was over when the
 integration stopped (an ejection or merger ended it) or merely ran out of time.
 
@@ -184,6 +188,32 @@ Orbital elements of one pair at every sample.
   **elements** – One entry per sample; None where either body is inactive.
 * **Return type:**
   [list](https://docs.python.org/3/builtins/stdtypes.html#list) of [OrbitalElements](#class-orbitalelements) or None
+
+
+### hard_binary_semimajor_axis
+
+`hard_binary_semimajor_axis(mass_1, mass_2, dispersion, G)`
+
+Semimajor axis below which a massive black hole binary is hard.
+
+`a_h = G mu / (4 sigma^2)`, with `mu = m_1 m_2 / (m_1 + m_2)` the
+reduced mass and `sigma` the 1D velocity dispersion of the surrounding
+stars (Merritt 2013, *Dynamics and Evolution of Galactic Nuclei*,
+ch. 8).
+
+**Parameters:**
+
+| Name | Type | Description |
+|---|---|---|
+| **mass_1** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or* *array-like* *of* [*float*](https://docs.python.org/3/builtins/functions.html#float) | The binary’s masses. |
+| **mass_2** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or* *array-like* *of* [*float*](https://docs.python.org/3/builtins/functions.html#float) | The binary’s masses. |
+| **dispersion** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or* *array-like* *of* [*float*](https://docs.python.org/3/builtins/functions.html#float) | Background 1D velocity dispersion. |
+| **G** | [*float*](https://docs.python.org/3/builtins/functions.html#float) | Gravitational constant. |
+
+* **Returns:**
+  **a_h** – The hard-binary semimajor axis.
+* **Return type:**
+  [float](https://docs.python.org/3/builtins/functions.html#float) or [numpy.ndarray](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray)
 
 
 ### *class* Outcome

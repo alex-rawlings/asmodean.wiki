@@ -18,12 +18,14 @@ The integration stops at the first of (see [`IntegrationSettings`](#class-integr
   lumped together);
 * at most one body left after an ejection (a body beyond `ejection_radius`
   that has escaped is removed and no longer integrated);
+* optionally, a pair of bodies (a massive black hole binary) becoming hard
+  (see `hard_binary_dispersion`);
 * the step limit, or an integration error.
 
 
 ### *class* IntegrationSettings
 
-`IntegrationSettings(n_periods=100.0, period='internal', n_samples=2000, collision_distance=None, ejection_radius=None, ejection_reference='system', rel_tol=1e-11, abs_tol=1e-14, step_factor=0.1, kernel_step_factor=0.01, max_steps=100000000, stepper='rkf78', record_trajectory=True)`
+`IntegrationSettings(n_periods=100.0, period='internal', n_samples=2000, collision_distance=None, ejection_radius=None, ejection_reference='system', rel_tol=1e-11, abs_tol=1e-14, step_factor=0.1, kernel_step_factor=0.01, max_steps=100000000, stepper='rkf78', record_trajectory=True, hard_binary_dispersion=None)`
 
 How to integrate a scattering experiment (physical units).
 
@@ -44,6 +46,7 @@ How to integrate a scattering experiment (physical units).
 | **max_steps** | [*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *optional* | Stop after this many accepted steps. |
 | **stepper** | *{"rkf78"* *,*  *"dopri5"}* *,* *optional* | Runge-Kutta-Fehlberg 7(8) (default) or Dormand-Prince 5(4). |
 | **record_trajectory** | [*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *optional* | Record the `n_samples` samples (default); if False only the initial and final states are kept (e.g. for large ensembles). |
+| **hard_binary_dispersion** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or*  *"friction"* *,* *optional* | Stop once a pair of bodies – assumed to be a massive black hole binary – becomes hard: bound, with semimajor axis `a <= a_h = G mu / (4 sigma^2)`, where `mu` is the pair’s reduced mass and `sigma` the background 1D velocity dispersion (Merritt 2013, ch. 8). A float is a fixed `sigma` (physical velocity); `"friction"` takes `sigma` from the dynamical-friction profile at the pair’s centre-of-mass distance from the potential centre (needs dynamical friction). None (default) disables the criterion. It is tested after every step, and at the start: a binary that is already hard stops the integration at once. The stop is recorded as a `"hard_binary"` event, with the pair’s semimajor axis and eccentricity. |
 
 
 

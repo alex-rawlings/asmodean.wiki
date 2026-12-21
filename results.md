@@ -4,7 +4,8 @@ The outcome of one scattering experiment: trajectories, events, energies.
 
 A [`ScatteringResult`](#class-scatteringresult) holds, in physical units, the uniformly sampled
 trajectory of every body (NaN once a body has merged away or been ejected), the
-list of [`Event`](#class-event) s (mergers and ejections), each body’s final state, the
+list of [`Event`](#class-event) s (mergers, ejections and the hard-binary stop), each
+body’s final state, the
 energy bookkeeping and why the integration stopped. It saves to and loads from
 a `.npz` archive, and draws the basic diagnostic plots.
 
@@ -19,22 +20,23 @@ energy_removed - friction_work` is conserved to integration accuracy; see
 
 ### *class* Event
 
-`Event(time, kind, body, partner, mass, position, velocity, value)`
+`Event(time, kind, body, partner, mass, position, velocity, value, eccentricity=None)`
 
-A merger or an ejection.
+A merger, an ejection, or a binary becoming hard.
 
 **Parameters:**
 
 | Name | Type | Description |
 |---|---|---|
 | **time** | [*float*](https://docs.python.org/3/builtins/functions.html#float) | When it happened (physical time). |
-| **kind** | *{"merger"* *,*  *"ejection"}* | The event type. |
-| **body** | [*int*](https://docs.python.org/3/builtins/functions.html#int) | Merger: the surviving body (the more massive of the pair), which now carries the combined mass. Ejection: the ejected body. |
-| **partner** | [*int*](https://docs.python.org/3/builtins/functions.html#int) *or* *None* | Merger: the body absorbed into `body`. Ejection: None. |
-| **mass** | [*float*](https://docs.python.org/3/builtins/functions.html#float) | Mass of `body` after the event. |
-| **position** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (3,) position of `body` just after the event (for a merger, the pair’s centre of mass). |
-| **velocity** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (3,) velocity of `body` just after the event. |
-| **value** | [*float*](https://docs.python.org/3/builtins/functions.html#float) | Merger: relative speed of the pair at contact (physical velocity). Ejection: the escape energy per unit mass that qualified it (positive; physical velocity^2), relative to the rest of the bodies or to the potential centre depending on the ejection reference. |
+| **kind** | *{"merger"* *,*  *"ejection"* *,*  *"hard_binary"}* | The event type. |
+| **body** | [*int*](https://docs.python.org/3/builtins/functions.html#int) | Merger: the surviving body (the more massive of the pair), which now carries the combined mass. Ejection: the ejected body. Hard binary: the more massive member of the pair. |
+| **partner** | [*int*](https://docs.python.org/3/builtins/functions.html#int) *or* *None* | Merger: the body absorbed into `body`. Ejection: None. Hard binary: the other member of the pair. |
+| **mass** | [*float*](https://docs.python.org/3/builtins/functions.html#float) | Mass of `body` after the event (hard binary: the pair’s total mass). |
+| **position** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (3,) position of `body` just after the event (for a merger or a hard binary, the pair’s centre of mass). |
+| **velocity** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (3,) velocity of `body` just after the event (likewise). |
+| **value** | [*float*](https://docs.python.org/3/builtins/functions.html#float) | Merger: relative speed of the pair at contact (physical velocity). Ejection: the escape energy per unit mass that qualified it (positive; physical velocity^2), relative to the rest of the bodies or to the potential centre depending on the ejection reference. Hard binary: the pair’s semimajor axis (physical length). |
+| **eccentricity** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or* *None* *,* *optional* | Hard binary: the pair’s (Keplerian) eccentricity when it became hard. None for other events. |
 
 
 
@@ -59,7 +61,7 @@ Not usually constructed directly; returned by `asmodean.integrate()` and
 | **energy** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (n_out,) total energy of the active bodies. |
 | **energy_removed** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (n_out,) cumulative energy carried off by mergers and ejections. |
 | **friction_work** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (n_out,) cumulative work done by dynamical friction. |
-| **events** | [*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *of* [*Event*](#class-event) | Mergers and ejections, in time order. |
+| **events** | [*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *of* [*Event*](#class-event) | Mergers, ejections and the hard-binary stop, in time order. |
 | **status** | [*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *of* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) | Final status of each body: `"active"`, `"merged"` or `"ejected"`. |
 | **merged_into** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (n,) index of the body each merged body was absorbed into (-1 otherwise). |
 | **final_time** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (n,) time of each body’s final state (`t_end` if still active). |
@@ -148,6 +150,18 @@ The ejection events.
   **events** – Ejections, in time order.
 * **Return type:**
   [list](https://docs.python.org/3/builtins/stdtypes.html#list) of [Event](#class-event)
+
+
+#### *property* hard_binary *: [Event](#class-event) | [None](https://docs.python.org/3/builtins/constants.html#None)*
+
+The event that stopped the integration on a binary becoming hard.
+
+* **Returns:**
+  **event** – The `"hard_binary"` event (`body` and `partner` are the pair,
+  `value` its semimajor axis and `eccentricity` its
+  eccentricity), or None if no binary became hard.
+* **Return type:**
+  [Event](#class-event) or None
 
 
 #### *property* remaining *: [List](https://docs.python.org/3/library/typing.html#typing.List)[[int](https://docs.python.org/3/builtins/functions.html#int)]*

@@ -29,10 +29,21 @@ built here in one of three ways:
   centre of mass, is distributed among them in proportion to their masses –
   each body feels the same deceleration, which slows the group as a whole
   without disturbing its internal motion;
-* `"individual"`: each body feels the drag of its own mass and velocity.
+* `"individual"`: each body feels the drag of its own mass and velocity;
+* `"pair"`: the drag acts on the relative orbit of every pair of bodies. For
+  a pair of total mass `M = m_i + m_j` and relative velocity
+  `v = v_j - v_i`, the relative deceleration `a_rel = a_df(M, v)` (with
+  `rho` and `sigma` at the pair’s centre of mass) is split between the two
+  in proportion to the other’s mass, `a_j = (m_i / M) a_rel` and
+  `a_i = -(m_j / M) a_rel`. The two drag forces are then equal and opposite:
+  the pair’s orbit decays while its centre of mass is unaffected (which
+  `"system"` mode does not do, and `"individual"` mode does only through
+  each body’s motion relative to the static background).
 
 The Coulomb logarithm is a constant, or `"variable"` for
-`lnL = 0.5 ln(1 + Lambda^2)` with `Lambda = r (v^2 + sigma^2) / (G M)`.
+`lnL = 0.5 ln(1 + Lambda^2)` with `Lambda = b_max (v^2 + sigma^2) / (G M)`,
+where `b_max = r` (the distance from the potential centre), or the pair’s
+separation in `"pair"` mode.
 
 
 ### *class* DynamicalFriction
@@ -52,7 +63,7 @@ outside the tabulated range.
 | **density** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (k,) background density at `radius` (physical mass / length^3). |
 | **dispersion** | [*numpy.ndarray*](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray) | (k,) background 1D velocity dispersion at `radius` (physical velocity). |
 | **coulomb_logarithm** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *optional* | Constant Coulomb logarithm (default 3), or `"variable"`. |
-| **mode** | *{"system"* *,*  *"individual"}* *,* *optional* | How the drag is applied to several bodies (see the module docstring). |
+| **mode** | *{"system"* *,*  *"individual"* *,*  *"pair"}* *,* *optional* | How the drag is applied to several bodies (see the module docstring). |
 
 
 
@@ -69,7 +80,7 @@ A uniform background.
 | **density** | [*float*](https://docs.python.org/3/builtins/functions.html#float) | Background density (physical units). |
 | **dispersion** | [*float*](https://docs.python.org/3/builtins/functions.html#float) | Background 1D velocity dispersion (physical units). |
 | **coulomb_logarithm** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *optional* | Constant Coulomb logarithm, or `"variable"`. |
-| **mode** | *{"system"* *,*  *"individual"}* *,* *optional* | How the drag is applied to several bodies. |
+| **mode** | *{"system"* *,*  *"individual"* *,*  *"pair"}* *,* *optional* | How the drag is applied to several bodies. |
 
 * **Returns:**
   **friction** – The friction model.
@@ -96,7 +107,7 @@ Spherically binned density and dispersion of simulation particles.
 | **centre** | *array-like* *of* [*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional* | (3,) centre of the profiles (the potential centre, default origin). |
 | **min_particles** | [*int*](https://docs.python.org/3/builtins/functions.html#int) *,* *optional* | Bins with fewer particles are dropped. |
 | **coulomb_logarithm** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *optional* | Constant Coulomb logarithm, or `"variable"`. |
-| **mode** | *{"system"* *,*  *"individual"}* *,* *optional* | How the drag is applied to several bodies. |
+| **mode** | *{"system"* *,*  *"individual"* *,*  *"pair"}* *,* *optional* | How the drag is applied to several bodies. |
 
 * **Returns:**
   **friction** – The friction model.
@@ -165,7 +176,7 @@ sigma^3`) grows so large that the equations of motion become stiff.
 | **outer_factor** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional* | The Jeans integral runs to `outer_factor * r_max`. |
 | **central_mass** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional* | Extra point mass at the centre (physical units) included in the Jeans equation (not in the density). |
 | **coulomb_logarithm** | [*float*](https://docs.python.org/3/builtins/functions.html#float) *or* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *optional* | Constant Coulomb logarithm, or `"variable"`. |
-| **mode** | *{"system"* *,*  *"individual"}* *,* *optional* | How the drag is applied to several bodies. |
+| **mode** | *{"system"* *,*  *"individual"* *,*  *"pair"}* *,* *optional* | How the drag is applied to several bodies. |
 
 * **Returns:**
   **friction** – The friction model.
